@@ -17,7 +17,7 @@ update `MAPS` / `TARGET_ZERO_UTC` in the `<script>` at the bottom of `index.html
 ## Translations (EN / PT-BR)
 
 English text lives in the HTML. Every translatable element has a `data-i18n="key"`
-attribute (or `data-i18n-title` for tooltips), and the Portuguese strings are in the
+attribute (or `data-i18n-title` for tooltips, `data-i18n-alt` for image alt text), and the Portuguese strings are in the
 `PT` object in the `<script>`. When you change or add English copy, update the
 matching `PT` entry too.
 
