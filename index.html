@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WZ Rotation: Resurgence map timer for Windows</title>
+<meta name="description" content="A tiny always-on-top Windows overlay that counts down to the next Warzone Resurgence map rotation.">
+<link rel="icon" href="favicon.ico">
+<style>
+  :root {
+    --bg: #111111;
+    --surface: #1a1a1a;
+    --line: #2a2a2a;
+    --text: #ececec;
+    --muted: #9a9a9a;
+    --accent: #f2b544;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 var(--sans);
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 28px 0; }
+  .brand {
+    font: 700 15px/1 var(--mono);
+    letter-spacing: .04em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand span { color: var(--accent); }
+
+  .hero { padding-top: 56px; padding-bottom: 72px; text-align: center; }
+  h1 {
+    font-size: clamp(32px, 6vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .lede {
+    color: var(--muted);
+    font-size: 18px;
+    max-width: 560px;
+    margin: 0 auto 44px;
+    text-wrap: pretty;
+  }
+
+  /* Replica of the overlay window */
+  .overlay {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(100%, 540px);
+    height: 44px;
+    padding: 0 44px;
+    background: var(--surface);
+    color: #fff;
+    font: 700 22px/1 var(--mono);
+    white-space: nowrap;
+    cursor: move;
+    box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0,0,0,.55);
+    user-select: none;
+  }
+  .overlay .close {
+    position: absolute;
+    top: 4px; right: 8px;
+    font-size: 13px;
+    color: #b4b4b4;
+    opacity: 0;
+    transition: opacity .12s;
+    cursor: pointer;
+  }
+  .overlay:hover .close { opacity: 1; }
+  .overlay .close:hover { color: #fff; }
+  .overlay .arrow { color: var(--accent); margin: 0 .5ch; }
+  .live {
+    margin: 14px 0 0;
+    font: 13px/1 var(--mono);
+    color: var(--muted);
+  }
+  .live::before {
+    content: "";
+    display: inline-block;
+    width: 7px; height: 7px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    vertical-align: 1px;
+  }
+
+  .download { margin-top: 48px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    background: var(--accent);
+    color: #151515;
+    font-weight: 700;
+    font-size: 17px;
+    text-decoration: none;
+    border-radius: 8px;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .btn svg { width: 18px; height: 18px; }
+  .meta { margin-top: 12px; color: var(--muted); font-size: 14px; }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 24px; margin: 0 0 24px; letter-spacing: -.01em; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 28px 36px;
+    margin: 0; padding: 0; list-style: none;
+  }
+  .features h3 { font-size: 16px; margin: 0 0 4px; }
+  .features p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .schedule {
+    width: 100%;
+    max-width: 480px;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+  .schedule th, .schedule td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .schedule th { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .schedule tr.now td { color: var(--accent); }
+  .note { color: var(--muted); font-size: 14px; margin-top: 16px; }
+
+  ol.steps { margin: 0; padding-left: 22px; }
+  ol.steps li { margin-bottom: 14px; padding-left: 4px; }
+  ol.steps li::marker { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+  kbd {
+    font: 13px var(--mono);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0 48px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer p { margin: 0 0 6px; }
+
+  @media (max-width: 560px) {
+    .overlay { font-size: 15px; height: 36px; padding: 0 30px; min-width: 100%; }
+    .hero { padding-top: 32px; padding-bottom: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="./">WZ<span>/</span>ROTATION</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Always know which map is up next.</h1>
+    <p class="lede">A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.</p>
+
+    <div class="overlay" aria-live="off" title="This is what the app looks like">
+      <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
+      <span class="close" aria-hidden="true">✖</span>
+    </div>
+    <p class="live">Live, same clock as the app</p>
+
+    <div class="download">
+      <a class="btn" href="https://github.com/where-are-the-turtles/wz-rotation/releases/latest/download/Rotation.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+        Download for Windows
+      </a>
+      <p class="meta">Rotation.exe · 17 KB · Windows 10 &amp; 11 · No install</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>What it does</h2>
+      <ul class="features">
+        <li>
+          <h3>Stays on top</h3>
+          <p>Sits above your game and other windows, so the timer is always visible.</p>
+        </li>
+        <li>
+          <h3>Out of the way</h3>
+          <p>Doesn't appear in the taskbar or Alt+Tab. It's a 270×20 strip and nothing more.</p>
+        </li>
+        <li>
+          <h3>Drag and resize</h3>
+          <p>Grab it anywhere to move it, or pull any edge to resize. Hover to show the close button.</p>
+        </li>
+        <li>
+          <h3>Remembers its spot</h3>
+          <p>Reopens exactly where you left it, even on a multi-monitor setup.</p>
+        </li>
+        <li>
+          <h3>Sharp on any display</h3>
+          <p>Per-monitor DPI aware, so text stays crisp at 125%, 150% and beyond.</p>
+        </li>
+        <li>
+          <h3>Tiny and offline</h3>
+          <p>A single 17 KB file. No account, no network calls, no background services.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Upcoming rotations</h2>
+      <table class="schedule">
+        <thead><tr><th>Starts (your time)</th><th>Map</th></tr></thead>
+        <tbody id="schedule"></tbody>
+      </table>
+      <p class="note">Maps rotate every 10 minutes between Zodiac and Rebirth Island.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Getting started</h2>
+      <ol class="steps">
+        <li>Download <strong>Rotation.exe</strong> and put it anywhere, for example your Desktop.</li>
+        <li>Double-click to run it. The app isn't code-signed, so Windows SmartScreen may warn you first. Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>.</li>
+        <li>Drag the strip to a corner of your screen. To close it, hover over it and click <kbd>✖</kbd>.</li>
+      </ol>
+      <p class="note">Requires .NET Framework 4.8, which comes with Windows 10 (May 2019 update or later) and Windows 11.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Fan-made tool. Not affiliated with or endorsed by Activision or Call of Duty.</p>
+    <p>Times are calculated from a fixed 10-minute schedule and may be off if the game changes its rotation.</p>
+  </div>
+</footer>
+
+<script>
+  // Mirrors CountdownLabel.cs in the Windows app.
+  const CYCLE_MS = 10 * 60 * 1000;
+  const TARGET_ZERO_UTC = Date.UTC(2025, 0, 1, 12, 50, 12);
+  const EPOCH = TARGET_ZERO_UTC - CYCLE_MS;
+  const MAPS = ["Zodiac", "Rebirth Island"];
+
+  const overlayText = document.getElementById("overlay-text");
+  const scheduleBody = document.getElementById("schedule");
+  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+
+  let lastCycle = null;
+  let lastText = "";
+
+  function tick() {
+    const now = Date.now();
+    const elapsed = now - EPOCH;
+    const remaining = CYCLE_MS - (elapsed % CYCLE_MS);
+    const total = Math.max(0, Math.floor(remaining / 1000));
+    const min = Math.floor(total / 60);
+    const sec = String(total % 60).padStart(2, "0");
+
+    const cycle = Math.floor(elapsed / CYCLE_MS);
+    const current = MAPS[cycle % MAPS.length];
+    const next = MAPS[(cycle + 1) % MAPS.length];
+
+    const text = `${current} ${min}:${sec}|${next}`;
+    if (text !== lastText) {
+      lastText = text;
+      overlayText.replaceChildren(
+        `${current} ${min}:${sec}`,
+        Object.assign(document.createElement("span"), { className: "arrow", textContent: "➜" }),
+        next
+      );
+    }
+
+    if (cycle !== lastCycle) {
+      lastCycle = cycle;
+      renderSchedule(cycle);
+    }
+  }
+
+  function renderSchedule(cycle) {
+    const rows = [];
+    for (let i = 0; i < 7; i++) {
+      const c = cycle + i;
+      const start = new Date(EPOCH + c * CYCLE_MS);
+      const tr = document.createElement("tr");
+      if (i === 0) tr.className = "now";
+      const when = document.createElement("td");
+      when.textContent = i === 0 ? `Now (since ${timeFmt.format(start)})` : timeFmt.format(start);
+      const map = document.createElement("td");
+      map.textContent = MAPS[c % MAPS.length];
+      tr.append(when, map);
+      rows.push(tr);
+    }
+    scheduleBody.replaceChildren(...rows);
+  }
+
+  tick();
+  setInterval(tick, 250);
+</script>
+</body>
+</html>

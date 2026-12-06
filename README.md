@@ -1,1 +1,15 @@
 # wz-rotation
+
+Landing page for **Rotation**, a tiny always-on-top Windows overlay that counts down to the next Warzone Resurgence map rotation.
+
+Served by GitHub Pages from `index.html` on `main`.
+
+## Releasing a new build
+
+The download button links to
+`https://github.com/where-are-the-turtles/wz-rotation/releases/latest/download/Rotation.exe`,
+so every release must have an asset named exactly `Rotation.exe`
+(built from `bin/Release/Rotation.exe` of the Windows project).
+
+If the map list or the schedule offset changes in `CountdownLabel.cs`,
+update `MAPS` / `TARGET_ZERO_UTC` in the `<script>` at the bottom of `index.html` to match.
