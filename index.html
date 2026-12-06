@@ -1,484 +1,687 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WZ Rotation</title>
-<meta name="description" content="Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
-<link rel="icon" href="favicon.ico">
-<style>
-  :root {
-    --bg: #111111;
-    --surface: #1a1a1a;
-    --line: #2a2a2a;
-    --text: #ececec;
-    --muted: #9a9a9a;
-    --accent: #f2b544;
-    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 16px/1.6 var(--sans);
-  }
-  a { color: var(--accent); }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WZ Rotation</title>
+  <meta name="description"
+    content="Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
+  <link rel="icon" href="favicon.ico">
+  <style>
+    :root {
+      --bg: #111111;
+      --surface: #1a1a1a;
+      --line: #2a2a2a;
+      --text: #ececec;
+      --muted: #9a9a9a;
+      --accent: #f2b544;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
 
-  header { padding: 28px 0; }
-  .brand {
-    font: 700 15px/1 var(--mono);
-    letter-spacing: .04em;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .brand span { color: var(--accent); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; }
-  .lang { display: flex; gap: 2px; font: 700 12px/1 var(--mono); }
-  .lang button {
-    font: inherit;
-    letter-spacing: .06em;
-    color: var(--muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 6px 8px;
-    cursor: pointer;
-  }
-  .lang button:hover { color: var(--text); }
-  .lang button[aria-pressed="true"] { color: var(--accent); border-color: var(--line); }
-  .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    * {
+      box-sizing: border-box;
+    }
 
-  .hero { padding-top: 56px; padding-bottom: 72px; text-align: center; }
-  h1 {
-    font-size: clamp(32px, 6vw, 52px);
-    line-height: 1.1;
-    letter-spacing: -.02em;
-    margin: 0 0 16px;
-    text-wrap: balance;
-  }
-  .lede {
-    color: var(--muted);
-    font-size: 18px;
-    max-width: 560px;
-    margin: 0 auto 44px;
-    text-wrap: pretty;
-  }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
 
-  /* Replica of the overlay window */
-  .overlay {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: min(100%, 540px);
-    height: 44px;
-    padding: 0 44px;
-    background: var(--surface);
-    color: #fff;
-    font: 700 22px/1 var(--mono);
-    white-space: nowrap;
-    cursor: move;
-    box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0,0,0,.55);
-    user-select: none;
-  }
-  .overlay .close {
-    position: absolute;
-    top: 4px; right: 8px;
-    font-size: 13px;
-    color: #b4b4b4;
-    opacity: 0;
-    transition: opacity .12s;
-    cursor: pointer;
-  }
-  .overlay:hover .close { opacity: 1; }
-  .overlay .close:hover { color: #fff; }
-  .overlay .arrow { color: var(--accent); margin: 0 .5ch; }
-  .live {
-    position: relative;
-    width: fit-content;
-    margin: 14px auto 0;
-    padding-left: 15px;
-    font: 13px/1 var(--mono);
-    color: var(--muted);
-  }
-  .live::before,
-  .live::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: calc(50% - 4.5px);
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: #4ade80;
-  }
-  .live::after {
-    animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite;
-  }
-  @keyframes ping {
-    65%, 100% { transform: scale(2); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .live::after { animation: none; }
-  }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 var(--sans);
+    }
 
-  .download { margin-top: 48px; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 26px;
-    background: var(--accent);
-    color: #151515;
-    font-weight: 700;
-    font-size: 17px;
-    text-decoration: none;
-    border-radius: 8px;
-  }
-  .btn:hover { filter: brightness(1.08); }
-  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  .btn svg { width: 18px; height: 18px; }
-  .meta { margin-top: 12px; color: var(--muted); font-size: 14px; }
+    a {
+      color: var(--accent);
+    }
 
-  section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 24px; margin: 0 0 24px; letter-spacing: -.01em; }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
-  .features {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 28px 36px;
-    margin: 0; padding: 0; list-style: none;
-  }
-  .features h3 { font-size: 16px; margin: 0 0 4px; }
-  .features p { margin: 0; color: var(--muted); font-size: 15px; }
+    header {
+      padding: 28px 0;
+    }
 
-  .schedule {
-    width: 100%;
-    max-width: 480px;
-    border-collapse: collapse;
-    font-family: var(--mono);
-    font-size: 15px;
-  }
-  .schedule th, .schedule td {
-    text-align: left;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--line);
-  }
-  .schedule th { color: var(--muted); font-weight: 400; font-size: 13px; }
-  .schedule tr.now td { color: var(--accent); }
-  .note { color: var(--muted); font-size: 14px; margin-top: 16px; }
+    .brand {
+      font: 700 15px/1 var(--mono);
+      letter-spacing: .04em;
+      color: var(--text);
+      text-decoration: none;
+    }
 
-  ol.steps { margin: 0; padding-left: 22px; }
-  ol.steps li { margin-bottom: 14px; padding-left: 4px; }
-  ol.steps li::marker { color: var(--accent); font-family: var(--mono); font-weight: 700; }
-  kbd {
-    font: 13px var(--mono);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 1px 6px;
-  }
+    .brand span {
+      color: var(--accent);
+    }
 
-  footer {
-    border-top: 1px solid var(--line);
-    padding: 32px 0 48px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  footer p { margin: 0 0 6px; }
-  .credit { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-  .credit img { width: 32px; height: 32px; image-rendering: pixelated; }
-  .credit a { color: var(--text); text-decoration: none; }
-  .credit a:hover { color: var(--accent); }
+    header .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  /* The image breaks out of the 880px column; heading and caption stay in it.
+    .lang {
+      display: flex;
+      gap: 2px;
+      font: 700 12px/1 var(--mono);
+    }
+
+    .lang button {
+      font: inherit;
+      letter-spacing: .06em;
+      color: var(--muted);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .lang button:hover {
+      color: var(--text);
+    }
+
+    .lang button[aria-pressed="true"] {
+      color: var(--accent);
+      border-color: var(--line);
+    }
+
+    .lang button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .hero {
+      padding-top: 56px;
+      padding-bottom: 72px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 52px);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      margin: 0 0 16px;
+      text-wrap: balance;
+    }
+
+    .lede {
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 560px;
+      margin: 0 auto 44px;
+      text-wrap: pretty;
+    }
+
+    /* Replica of the overlay window */
+    .overlay {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: min(100%, 540px);
+      height: 44px;
+      padding: 0 44px;
+      background: var(--surface);
+      color: #fff;
+      font: 700 22px/1 var(--mono);
+      white-space: nowrap;
+      cursor: move;
+      box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0, 0, 0, .55);
+      user-select: none;
+    }
+
+    .overlay .close {
+      position: absolute;
+      top: 4px;
+      right: 8px;
+      font-size: 13px;
+      color: #b4b4b4;
+      opacity: 0;
+      transition: opacity .12s;
+      cursor: pointer;
+    }
+
+    .overlay:hover .close {
+      opacity: 1;
+    }
+
+    .overlay .close:hover {
+      color: #fff;
+    }
+
+    .overlay .arrow {
+      color: var(--accent);
+      margin: 0 .5ch;
+    }
+
+    .live {
+      position: relative;
+      width: fit-content;
+      margin: 14px auto 0;
+      padding-left: 15px;
+      font: 13px/1 var(--mono);
+      color: var(--muted);
+    }
+
+    .live::before,
+    .live::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: calc(50% - 4.5px);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .live::after {
+      animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite;
+    }
+
+    @keyframes ping {
+
+      65%,
+      100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live::after {
+        animation: none;
+      }
+    }
+
+    .download {
+      margin-top: 48px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      background: var(--accent);
+      color: #151515;
+      font-weight: 700;
+      font-size: 17px;
+      text-decoration: none;
+      border-radius: 8px;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .meta {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    h2 {
+      font-size: 24px;
+      margin: 0 0 24px;
+      letter-spacing: -.01em;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 28px 36px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .features h3 {
+      font-size: 16px;
+      margin: 0 0 4px;
+    }
+
+    .features p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .schedule {
+      width: 100%;
+      max-width: 480px;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 15px;
+    }
+
+    .schedule th,
+    .schedule td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .schedule th {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 13px;
+    }
+
+    .schedule tr.now td {
+      color: var(--accent);
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 16px;
+    }
+
+    ol.steps {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    ol.steps li {
+      margin-bottom: 14px;
+      padding-left: 4px;
+    }
+
+    ol.steps li::marker {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    kbd {
+      font: 13px var(--mono);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer p {
+      margin: 0 0 6px;
+    }
+
+    .credit {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .credit img {
+      width: 32px;
+      height: 32px;
+      image-rendering: pixelated;
+    }
+
+    .credit a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .credit a:hover {
+      color: var(--accent);
+    }
+
+    /* The image breaks out of the 880px column; heading and caption stay in it.
      Tweak the 1240px to explore (the source image is 1418px wide). */
-  .shot { --shot-w: min(1240px, calc(100vw - 48px)); margin: 0; }
-  .shot img {
-    display: block;
-    width: var(--shot-w);
-    max-width: none;
-    margin-left: calc(50% - var(--shot-w) / 2);
-    height: auto;
-    border-radius: 8px;
-    box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0,0,0,.55);
-  }
-  .shot figcaption { color: var(--muted); font-size: 14px; margin-top: 14px; }
+    .shot {
+      --shot-w: min(1240px, calc(100vw - 48px));
+      margin: 0;
+    }
 
-  @media (max-width: 560px) {
-    .overlay { font-size: 15px; height: 36px; padding: 0 30px; min-width: 100%; }
-    .hero { padding-top: 32px; padding-bottom: 56px; }
-  }
-</style>
+    .shot img {
+      display: block;
+      width: var(--shot-w);
+      max-width: none;
+      margin-left: calc(50% - var(--shot-w) / 2);
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(0, 0, 0, .55);
+    }
+
+    .shot figcaption {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .overlay {
+        font-size: 15px;
+        height: 36px;
+        padding: 0 30px;
+        min-width: 100%;
+      }
+
+      .hero {
+        padding-top: 32px;
+        padding-bottom: 56px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<header>
-  <div class="wrap">
-    <a class="brand" href="./">WZ<span>/</span>ROTATION</a>
-    <div class="lang" role="group" aria-label="Language / Idioma">
-      <button type="button" data-lang="pt-BR" lang="pt-BR" aria-pressed="true">BR</button>
-      <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
-    </div>
-  </div>
-</header>
-
-<main>
-  <div class="wrap hero">
-    <h1 data-i18n="h1">Saiba sempre qual é o próximo mapa.</h1>
-    <p class="lede" data-i18n="lede">Um pequeno overlay para Windows, sempre por cima das outras janelas, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.</p>
-
-    <div class="overlay" aria-live="off" title="É assim que o app aparece" data-i18n-title="overlayTitle">
-      <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
-      <span class="close" aria-hidden="true">✖</span>
-    </div>
-    <p class="live" data-i18n="live">Ao vivo, mesmo relógio do app</p>
-
-    <div class="download">
-      <a class="btn" href="https://github.com/where-are-the-turtles/wz-rotation/releases/latest/download/Rotation.exe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
-        <span data-i18n="download">Baixar para Windows</span>
-      </a>
-      <p class="meta" data-i18n="meta">Rotation.exe · 17 KB · Windows 10 e 11 · Sem instalação</p>
-    </div>
-  </div>
-
-  <section>
+  <header>
     <div class="wrap">
-      <h2 data-i18n="shotTitle">No jogo</h2>
-      <figure class="shot">
-        <img src="screenshot.webp" width="1418" height="633" loading="lazy" decoding="async"
-             alt="O overlay do Rotation no topo da tela, acima do menu principal do Warzone, mostrando Zodiac 8:46 ➜ Rebirth Island"
-             data-i18n-alt="shotAlt">
-        <figcaption data-i18n="shotCaption">No topo da tela, ao lado das estatísticas de desempenho do jogo.</figcaption>
-      </figure>
+      <a class="brand" href="./">WZ<span>/</span>ROTATION</a>
+      <div class="lang" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="pt-BR" lang="pt-BR" aria-pressed="true">BR</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
-  </section>
+  </header>
 
-  <section>
+  <main>
+    <div class="wrap hero">
+      <h1 data-i18n="h1">Saiba sempre qual é o próximo mapa.</h1>
+      <p class="lede" data-i18n="lede">Um pequeno overlay para Windows, sempre por cima das outras janelas, que faz a
+        contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.</p>
+
+      <div class="overlay" aria-live="off" title="É assim que o app aparece" data-i18n-title="overlayTitle">
+        <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
+        <span class="close" aria-hidden="true">✖</span>
+      </div>
+      <p class="live" data-i18n="live">Ao vivo, mesmo relógio do app</p>
+
+      <div class="download">
+        <a class="btn"
+          href="https://github.com/where-are-the-turtles/wz-rotation/releases/latest/download/Rotation.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16" />
+          </svg>
+          <span data-i18n="download">Baixar para Windows</span>
+        </a>
+        <p class="meta" data-i18n="meta">Rotation.exe · 17 KB · Windows 10 e 11 · Sem instalação</p>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <h2 data-i18n="shotTitle">No jogo</h2>
+        <figure class="shot">
+          <img src="screenshot.webp" width="1418" height="633" loading="lazy" decoding="async"
+            alt="O overlay do Rotation no topo da tela, acima do menu principal do Warzone, mostrando Zodiac 8:46 ➜ Rebirth Island"
+            data-i18n-alt="shotAlt">
+          <figcaption data-i18n="shotCaption">No topo da tela, ao lado das estatísticas de desempenho do jogo.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 data-i18n="featuresTitle">O que ele faz</h2>
+        <ul class="features">
+          <li>
+            <h3 data-i18n="f1h">Sempre por cima</h3>
+            <p data-i18n="f1p">Fica acima do jogo e das outras janelas, então o timer está sempre visível.</p>
+          </li>
+          <li>
+            <h3 data-i18n="f2h">Não atrapalha</h3>
+            <p data-i18n="f2p">Não aparece na barra de tarefas nem no Alt+Tab. É uma faixa de 270×20 e nada mais.</p>
+          </li>
+          <li>
+            <h3 data-i18n="f3h">Arraste e redimensione</h3>
+            <p data-i18n="f3p">Clique e arraste em qualquer ponto para mover, ou puxe qualquer borda para redimensionar.
+              Passe o mouse para mostrar o botão de fechar.</p>
+          </li>
+          <li>
+            <h3 data-i18n="f4h">Lembra onde estava</h3>
+            <p data-i18n="f4p">Reabre exatamente onde você deixou, mesmo com vários monitores.</p>
+          </li>
+          <li>
+            <h3 data-i18n="f5h">Nítido em qualquer tela</h3>
+            <p data-i18n="f5p">Compatível com DPI por monitor, então o texto fica nítido em 125%, 150% ou mais.</p>
+          </li>
+          <li>
+            <h3 data-i18n="f6h">Pequeno e offline</h3>
+            <p data-i18n="f6p">Um único arquivo de 17 KB. Sem conta, sem acesso à rede, sem serviços em segundo plano.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 data-i18n="scheduleTitle">Próximas rotações</h2>
+        <table class="schedule">
+          <thead>
+            <tr>
+              <th data-i18n="thStarts">Início (seu horário)</th>
+              <th data-i18n="thMap">Mapa</th>
+            </tr>
+          </thead>
+          <tbody id="schedule"></tbody>
+        </table>
+        <p class="note" data-i18n="scheduleNote">Os mapas alternam a cada 10 minutos entre Zodiac e Rebirth Island.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 data-i18n="startTitle">Como começar</h2>
+        <ol class="steps">
+          <li data-i18n="step1">Baixe o <strong>Rotation.exe</strong> e coloque onde quiser, por exemplo na Área de
+            Trabalho.</li>
+          <li data-i18n="step2">Clique duas vezes para abrir. O app não tem assinatura digital, então o Windows
+            SmartScreen pode mostrar um aviso antes. Clique em <kbd>Mais informações</kbd> e depois em <kbd>Executar
+              assim mesmo</kbd>.</li>
+          <li data-i18n="step3">Arraste a faixa para um canto da tela. Para fechar, passe o mouse sobre ela e clique em
+            <kbd>✖</kbd>.</li>
+        </ol>
+        <p class="note" data-i18n="requires">Requer o .NET Framework 4.8, que já vem no Windows 10 (atualização de maio
+          de 2019 ou posterior) e no Windows 11.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
     <div class="wrap">
-      <h2 data-i18n="featuresTitle">O que ele faz</h2>
-      <ul class="features">
-        <li>
-          <h3 data-i18n="f1h">Sempre por cima</h3>
-          <p data-i18n="f1p">Fica acima do jogo e das outras janelas, então o timer está sempre visível.</p>
-        </li>
-        <li>
-          <h3 data-i18n="f2h">Não atrapalha</h3>
-          <p data-i18n="f2p">Não aparece na barra de tarefas nem no Alt+Tab. É uma faixa de 270×20 e nada mais.</p>
-        </li>
-        <li>
-          <h3 data-i18n="f3h">Arraste e redimensione</h3>
-          <p data-i18n="f3p">Clique e arraste em qualquer ponto para mover, ou puxe qualquer borda para redimensionar. Passe o mouse para mostrar o botão de fechar.</p>
-        </li>
-        <li>
-          <h3 data-i18n="f4h">Lembra onde estava</h3>
-          <p data-i18n="f4p">Reabre exatamente onde você deixou, mesmo com vários monitores.</p>
-        </li>
-        <li>
-          <h3 data-i18n="f5h">Nítido em qualquer tela</h3>
-          <p data-i18n="f5p">Compatível com DPI por monitor, então o texto fica nítido em 125%, 150% ou mais.</p>
-        </li>
-        <li>
-          <h3 data-i18n="f6h">Pequeno e offline</h3>
-          <p data-i18n="f6p">Um único arquivo de 17 KB. Sem conta, sem acesso à rede, sem serviços em segundo plano.</p>
-        </li>
-      </ul>
+      <p class="credit">
+        <img src="turtles-icon.png" width="512" height="512" alt="">
+        <span data-i18n="madeBy">Feito por <a href="https://github.com/where-are-the-turtles">Where Are The
+            Turtles</a></span>
+      </p>
+      <p data-i18n="footer1">Ferramenta feita por fãs. Não é afiliada nem endossada pela Activision ou Call of Duty.</p>
+      <p data-i18n="footer2">Os horários são calculados a partir de uma rotação fixa de 10 minutos e podem estar errados
+        se o jogo mudar a rotação.</p>
     </div>
-  </section>
+  </footer>
 
-  <section>
-    <div class="wrap">
-      <h2 data-i18n="scheduleTitle">Próximas rotações</h2>
-      <table class="schedule">
-        <thead><tr><th data-i18n="thStarts">Início (seu horário)</th><th data-i18n="thMap">Mapa</th></tr></thead>
-        <tbody id="schedule"></tbody>
-      </table>
-      <p class="note" data-i18n="scheduleNote">Os mapas alternam a cada 10 minutos entre Zodiac e Rebirth Island.</p>
-    </div>
-  </section>
+  <script>
+    // Mirrors CountdownLabel.cs in the Windows app.
+    const CYCLE_MS = 10 * 60 * 1000;
+    const TARGET_ZERO_UTC = Date.UTC(2025, 0, 1, 12, 50, 12);
+    const EPOCH = TARGET_ZERO_UTC - CYCLE_MS;
+    const MAPS = ["Zodiac", "Rebirth Island"];
 
-  <section>
-    <div class="wrap">
-      <h2 data-i18n="startTitle">Como começar</h2>
-      <ol class="steps">
-        <li data-i18n="step1">Baixe o <strong>Rotation.exe</strong> e coloque onde quiser, por exemplo na Área de Trabalho.</li>
-        <li data-i18n="step2">Clique duas vezes para abrir. O app não tem assinatura digital, então o Windows SmartScreen pode mostrar um aviso antes. Clique em <kbd>Mais informações</kbd> e depois em <kbd>Executar assim mesmo</kbd>.</li>
-        <li data-i18n="step3">Arraste a faixa para um canto da tela. Para fechar, passe o mouse sobre ela e clique em <kbd>✖</kbd>.</li>
-      </ol>
-      <p class="note" data-i18n="requires">Requer o .NET Framework 4.8, que já vem no Windows 10 (atualização de maio de 2019 ou posterior) e no Windows 11.</p>
-    </div>
-  </section>
-</main>
+    const overlayText = document.getElementById("overlay-text");
+    const scheduleBody = document.getElementById("schedule");
+    let timeFmt;
 
-<footer>
-  <div class="wrap">
-    <p class="credit">
-      <img src="turtles-icon.png" width="512" height="512" alt="">
-      <span data-i18n="madeBy">Feito por <a href="https://github.com/where-are-the-turtles">Where Are The Turtles</a></span>
-    </p>
-    <p data-i18n="footer1">Ferramenta feita por fãs. Não é afiliada nem endossada pela Activision ou Call of Duty.</p>
-    <p data-i18n="footer2">Os horários são calculados a partir de uma rotação fixa de 10 minutos e podem estar errados se o jogo mudar a rotação.</p>
-  </div>
-</footer>
+    let lastCycle = null;
+    let lastText = "";
 
-<script>
-  // Mirrors CountdownLabel.cs in the Windows app.
-  const CYCLE_MS = 10 * 60 * 1000;
-  const TARGET_ZERO_UTC = Date.UTC(2025, 0, 1, 12, 50, 12);
-  const EPOCH = TARGET_ZERO_UTC - CYCLE_MS;
-  const MAPS = ["Zodiac", "Rebirth Island"];
+    function tick() {
+      const now = Date.now();
+      const elapsed = now - EPOCH;
+      const remaining = CYCLE_MS - (elapsed % CYCLE_MS);
+      const total = Math.max(0, Math.floor(remaining / 1000));
+      const min = Math.floor(total / 60);
+      const sec = String(total % 60).padStart(2, "0");
 
-  const overlayText = document.getElementById("overlay-text");
-  const scheduleBody = document.getElementById("schedule");
-  let timeFmt;
+      const cycle = Math.floor(elapsed / CYCLE_MS);
+      const current = MAPS[cycle % MAPS.length];
+      const next = MAPS[(cycle + 1) % MAPS.length];
 
-  let lastCycle = null;
-  let lastText = "";
+      const text = `${current} ${min}:${sec}|${next}`;
+      if (text !== lastText) {
+        lastText = text;
+        overlayText.replaceChildren(
+          `${current} ${min}:${sec}`,
+          Object.assign(document.createElement("span"), { className: "arrow", textContent: "➜" }),
+          next
+        );
+      }
 
-  function tick() {
-    const now = Date.now();
-    const elapsed = now - EPOCH;
-    const remaining = CYCLE_MS - (elapsed % CYCLE_MS);
-    const total = Math.max(0, Math.floor(remaining / 1000));
-    const min = Math.floor(total / 60);
-    const sec = String(total % 60).padStart(2, "0");
-
-    const cycle = Math.floor(elapsed / CYCLE_MS);
-    const current = MAPS[cycle % MAPS.length];
-    const next = MAPS[(cycle + 1) % MAPS.length];
-
-    const text = `${current} ${min}:${sec}|${next}`;
-    if (text !== lastText) {
-      lastText = text;
-      overlayText.replaceChildren(
-        `${current} ${min}:${sec}`,
-        Object.assign(document.createElement("span"), { className: "arrow", textContent: "➜" }),
-        next
-      );
+      if (cycle !== lastCycle) {
+        lastCycle = cycle;
+        renderSchedule(cycle);
+      }
     }
 
-    if (cycle !== lastCycle) {
-      lastCycle = cycle;
-      renderSchedule(cycle);
+    function renderSchedule(cycle) {
+      const rows = [];
+      for (let i = 0; i < 7; i++) {
+        const c = cycle + i;
+        const start = new Date(EPOCH + c * CYCLE_MS);
+        const tr = document.createElement("tr");
+        if (i === 0) tr.className = "now";
+        const when = document.createElement("td");
+        when.textContent = i === 0 ? t("now").replace("{time}", timeFmt.format(start)) : timeFmt.format(start);
+        const map = document.createElement("td");
+        map.textContent = MAPS[c % MAPS.length];
+        tr.append(when, map);
+        rows.push(tr);
+      }
+      scheduleBody.replaceChildren(...rows);
     }
-  }
 
-  function renderSchedule(cycle) {
-    const rows = [];
-    for (let i = 0; i < 7; i++) {
-      const c = cycle + i;
-      const start = new Date(EPOCH + c * CYCLE_MS);
-      const tr = document.createElement("tr");
-      if (i === 0) tr.className = "now";
-      const when = document.createElement("td");
-      when.textContent = i === 0 ? t("now").replace("{time}", timeFmt.format(start)) : timeFmt.format(start);
-      const map = document.createElement("td");
-      map.textContent = MAPS[c % MAPS.length];
-      tr.append(when, map);
-      rows.push(tr);
+    // ---- i18n -------------------------------------------------------------
+    // Portuguese lives in the HTML above; it is read from the DOM at startup.
+    // Strings are trusted (written here), so innerHTML is fine for <strong>/<kbd>.
+    const EN = {
+      title: "WZ Rotation",
+      description: "A tiny always-on-top Windows overlay that counts down to the next Warzone Resurgence map rotation.",
+      h1: "Always know which map is up next.",
+      lede: "A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.",
+      overlayTitle: "This is what the app looks like",
+      live: "Live, same clock as the app",
+      download: "Download for Windows",
+      meta: "Rotation.exe · 17 KB · Windows 10 &amp; 11 · No install",
+      shotTitle: "In game",
+      shotAlt: "The Rotation overlay at the top of the screen, above the Warzone main menu, showing Zodiac 8:46 ➜ Rebirth Island",
+      shotCaption: "Parked at the top of the screen, right next to the in-game performance stats.",
+      featuresTitle: "What it does",
+      f1h: "Stays on top",
+      f1p: "Sits above your game and other windows, so the timer is always visible.",
+      f2h: "Out of the way",
+      f2p: "Doesn't appear in the taskbar or Alt+Tab. It's a 270×20 strip and nothing more.",
+      f3h: "Drag and resize",
+      f3p: "Grab it anywhere to move it, or pull any edge to resize. Hover to show the close button.",
+      f4h: "Remembers its spot",
+      f4p: "Reopens exactly where you left it, even on a multi-monitor setup.",
+      f5h: "Sharp on any display",
+      f5p: "Per-monitor DPI aware, so text stays crisp at 125%, 150% and beyond.",
+      f6h: "Tiny and offline",
+      f6p: "A single 17 KB file. No account, no network calls, no background services.",
+      scheduleTitle: "Upcoming rotations",
+      thStarts: "Starts (your time)",
+      thMap: "Map",
+      now: "Now (since {time})",
+      scheduleNote: "Maps rotate every 10 minutes between Zodiac and Rebirth Island.",
+      startTitle: "Getting started",
+      step1: "Download <strong>Rotation.exe</strong> and put it anywhere, for example your Desktop.",
+      step2: "Double-click to run it. The app isn't code-signed, so Windows SmartScreen may warn you first. Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>.",
+      step3: "Drag the strip to a corner of your screen. To close it, hover over it and click <kbd>✖</kbd>.",
+      requires: "Requires .NET Framework 4.8, which comes with Windows 10 (May 2019 update or later) and Windows 11.",
+      madeBy: 'Made by <a href="https://github.com/where-are-the-turtles">Where Are The Turtles</a>',
+      footer1: "Fan-made tool. Not affiliated with or endorsed by Activision or Call of Duty.",
+      footer2: "Times are calculated from a fixed 10-minute schedule and may be off if the game changes its rotation.",
+    };
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const PT = {
+      title: document.title,
+      description: metaDesc.content,
+      now: "Agora (desde {time})",
+    };
+    document.querySelectorAll("[data-i18n]").forEach(el => { PT[el.dataset.i18n] = el.innerHTML; });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => { PT[el.dataset.i18nTitle] = el.title; });
+    document.querySelectorAll("[data-i18n-alt]").forEach(el => { PT[el.dataset.i18nAlt] = el.alt; });
+
+    const STRINGS = { "en": EN, "pt-BR": PT };
+    let lang = "pt-BR";
+    const t = key => STRINGS[lang][key] ?? PT[key];
+
+    function setLang(next, save) {
+      lang = STRINGS[next] ? next : "pt-BR";
+      document.documentElement.lang = lang;
+      document.title = t("title");
+      metaDesc.content = t("description");
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+      document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+      document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      timeFmt = new Intl.DateTimeFormat(lang === "en" ? undefined : lang, { hour: "numeric", minute: "2-digit" });
+      if (save) {
+        try { localStorage.setItem("lang", lang); } catch { }
+        const url = new URL(location.href);
+        url.searchParams.set("lang", lang === "pt-BR" ? "br" : "en");
+        history.replaceState(null, "", url);
+      }
+      if (lastCycle !== null) renderSchedule(lastCycle);
     }
-    scheduleBody.replaceChildren(...rows);
-  }
 
-  // ---- i18n -------------------------------------------------------------
-  // Portuguese lives in the HTML above; it is read from the DOM at startup.
-  // Strings are trusted (written here), so innerHTML is fine for <strong>/<kbd>.
-  const EN = {
-    title: "WZ Rotation",
-    description: "A tiny always-on-top Windows overlay that counts down to the next Warzone Resurgence map rotation.",
-    h1: "Always know which map is up next.",
-    lede: "A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.",
-    overlayTitle: "This is what the app looks like",
-    live: "Live, same clock as the app",
-    download: "Download for Windows",
-    meta: "Rotation.exe · 17 KB · Windows 10 &amp; 11 · No install",
-    shotTitle: "In game",
-    shotAlt: "The Rotation overlay at the top of the screen, above the Warzone main menu, showing Zodiac 8:46 ➜ Rebirth Island",
-    shotCaption: "Parked at the top of the screen, right next to the in-game performance stats.",
-    featuresTitle: "What it does",
-    f1h: "Stays on top",
-    f1p: "Sits above your game and other windows, so the timer is always visible.",
-    f2h: "Out of the way",
-    f2p: "Doesn't appear in the taskbar or Alt+Tab. It's a 270×20 strip and nothing more.",
-    f3h: "Drag and resize",
-    f3p: "Grab it anywhere to move it, or pull any edge to resize. Hover to show the close button.",
-    f4h: "Remembers its spot",
-    f4p: "Reopens exactly where you left it, even on a multi-monitor setup.",
-    f5h: "Sharp on any display",
-    f5p: "Per-monitor DPI aware, so text stays crisp at 125%, 150% and beyond.",
-    f6h: "Tiny and offline",
-    f6p: "A single 17 KB file. No account, no network calls, no background services.",
-    scheduleTitle: "Upcoming rotations",
-    thStarts: "Starts (your time)",
-    thMap: "Map",
-    now: "Now (since {time})",
-    scheduleNote: "Maps rotate every 10 minutes between Zodiac and Rebirth Island.",
-    startTitle: "Getting started",
-    step1: "Download <strong>Rotation.exe</strong> and put it anywhere, for example your Desktop.",
-    step2: "Double-click to run it. The app isn't code-signed, so Windows SmartScreen may warn you first. Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>.",
-    step3: "Drag the strip to a corner of your screen. To close it, hover over it and click <kbd>✖</kbd>.",
-    requires: "Requires .NET Framework 4.8, which comes with Windows 10 (May 2019 update or later) and Windows 11.",
-    madeBy: 'Made by <a href="https://github.com/where-are-the-turtles">Where Are The Turtles</a>',
-    footer1: "Fan-made tool. Not affiliated with or endorsed by Activision or Call of Duty.",
-    footer2: "Times are calculated from a fixed 10-minute schedule and may be off if the game changes its rotation.",
-  };
-
-  const metaDesc = document.querySelector('meta[name="description"]');
-  const PT = {
-    title: document.title,
-    description: metaDesc.content,
-    now: "Agora (desde {time})",
-  };
-  document.querySelectorAll("[data-i18n]").forEach(el => { PT[el.dataset.i18n] = el.innerHTML; });
-  document.querySelectorAll("[data-i18n-title]").forEach(el => { PT[el.dataset.i18nTitle] = el.title; });
-  document.querySelectorAll("[data-i18n-alt]").forEach(el => { PT[el.dataset.i18nAlt] = el.alt; });
-
-  const STRINGS = { "en": EN, "pt-BR": PT };
-  let lang = "pt-BR";
-  const t = key => STRINGS[lang][key] ?? PT[key];
-
-  function setLang(next, save) {
-    lang = STRINGS[next] ? next : "pt-BR";
-    document.documentElement.lang = lang;
-    document.title = t("title");
-    metaDesc.content = t("description");
-    document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
-    document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
-    document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = t(el.dataset.i18nAlt); });
-    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-    timeFmt = new Intl.DateTimeFormat(lang === "en" ? undefined : lang, { hour: "numeric", minute: "2-digit" });
-    if (save) {
-      try { localStorage.setItem("lang", lang); } catch {}
-      const url = new URL(location.href);
-      url.searchParams.set("lang", lang === "pt-BR" ? "br" : "en");
-      history.replaceState(null, "", url);
+    function initialLang() {
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q) return q.toLowerCase().startsWith("en") ? "en" : "pt-BR";
+      try { const s = localStorage.getItem("lang"); if (s) return s; } catch { }
+      const pref = (navigator.languages || [navigator.language]).find(l => /^(pt|en)\b/i.test(l)) || "";
+      return /^en/i.test(pref) ? "en" : "pt-BR";
     }
-    if (lastCycle !== null) renderSchedule(lastCycle);
-  }
 
-  function initialLang() {
-    const q = new URLSearchParams(location.search).get("lang");
-    if (q) return q.toLowerCase().startsWith("en") ? "en" : "pt-BR";
-    try { const s = localStorage.getItem("lang"); if (s) return s; } catch {}
-    const pref = (navigator.languages || [navigator.language]).find(l => /^(pt|en)\b/i.test(l)) || "";
-    return /^en/i.test(pref) ? "en" : "pt-BR";
-  }
+    document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 
-  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
+    setLang(initialLang(), false);
+    tick();
+    setInterval(tick, 250);
 
-  setLang(initialLang(), false);
-  tick();
-  setInterval(tick, 250);
-
-  // Background tabs throttle timers (Chrome can hold them for up to a minute),
-  // so redraw immediately when the tab becomes visible again.
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) tick();
-  });
-</script>
+    // Background tabs throttle timers (Chrome can hold them for up to a minute),
+    // so redraw immediately when the tab becomes visible again.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) tick();
+    });
+  </script>
 </body>
+
 </html>
