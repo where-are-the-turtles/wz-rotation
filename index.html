@@ -381,14 +381,35 @@
       margin: 0;
     }
 
-    .shot img {
-      display: block;
+    .shot-frame {
       width: var(--shot-w);
-      max-width: none;
       margin-left: calc(50% - var(--shot-w) / 2);
-      height: auto;
+      overflow: hidden;
       border-radius: 8px;
       box-shadow: 0 0 0 1px var(--line), 0 18px 50px var(--shadow);
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      max-width: none;
+      height: auto;
+    }
+
+    /* On phones the full 1418px screenshot shrinks to ~25% and the overlay text
+     becomes a few pixels tall. Show a crop around the overlay and the arrow
+     instead: source region x 500–960, y 0–345 (460×345, 4:3). */
+    @media (max-width: 640px) {
+      .shot-frame {
+        width: 100%;
+        margin-left: 0;
+        aspect-ratio: 4 / 3;
+      }
+
+      .shot img {
+        width: calc(1418 / 460 * 100%);
+        margin-left: calc(-500 / 460 * 100%);
+      }
     }
 
     .shot figcaption {
@@ -454,9 +475,11 @@
       <div class="wrap">
         <h2 data-i18n="shotTitle">No jogo</h2>
         <figure class="shot">
-          <img src="screenshot.webp" width="1418" height="633" loading="lazy" decoding="async"
-            alt="O overlay do Rotation no topo da tela, acima do menu principal do Warzone, mostrando Zodiac 8:46 ➜ Rebirth Island"
-            data-i18n-alt="shotAlt">
+          <div class="shot-frame">
+            <img src="screenshot.webp" width="1418" height="633" loading="lazy" decoding="async"
+              alt="O overlay do Rotation no topo da tela, acima do menu principal do Warzone, mostrando Zodiac 8:46 ➜ Rebirth Island"
+              data-i18n-alt="shotAlt">
+          </div>
           <figcaption data-i18n="shotCaption">No topo da tela, ao lado das estatísticas de desempenho do jogo.
           </figcaption>
         </figure>
