@@ -98,18 +98,31 @@
   .overlay .close:hover { color: #fff; }
   .overlay .arrow { color: var(--accent); margin: 0 .5ch; }
   .live {
-    margin: 14px 0 0;
+    position: relative;
+    width: fit-content;
+    margin: 14px auto 0;
+    padding-left: 15px;
     font: 13px/1 var(--mono);
     color: var(--muted);
   }
-  .live::before {
+  .live::before,
+  .live::after {
     content: "";
-    display: inline-block;
-    width: 7px; height: 7px;
-    margin-right: 8px;
+    position: absolute;
+    left: 0;
+    top: calc(50% - 4.5px);
+    width: 8px; height: 8px;
     border-radius: 50%;
     background: #4ade80;
-    vertical-align: 1px;
+  }
+  .live::after {
+    animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite;
+  }
+  @keyframes ping {
+    65%, 100% { transform: scale(2); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live::after { animation: none; }
   }
 
   .download { margin-top: 48px; }
@@ -207,7 +220,7 @@
   <div class="wrap">
     <a class="brand" href="./">WZ<span>/</span>ROTATION</a>
     <div class="lang" role="group" aria-label="Language / Idioma">
-      <button type="button" data-lang="pt-BR" lang="pt-BR" aria-pressed="true">PT</button>
+      <button type="button" data-lang="pt-BR" lang="pt-BR" aria-pressed="true">BR</button>
       <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
     </div>
   </div>
@@ -441,7 +454,7 @@
     if (save) {
       try { localStorage.setItem("lang", lang); } catch {}
       const url = new URL(location.href);
-      url.searchParams.set("lang", lang === "pt-BR" ? "pt" : "en");
+      url.searchParams.set("lang", lang === "pt-BR" ? "br" : "en");
       history.replaceState(null, "", url);
     }
     if (lastCycle !== null) renderSchedule(lastCycle);
