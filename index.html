@@ -36,6 +36,21 @@
     text-decoration: none;
   }
   .brand span { color: var(--accent); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .lang { display: flex; gap: 2px; font: 700 12px/1 var(--mono); }
+  .lang button {
+    font: inherit;
+    letter-spacing: .06em;
+    color: var(--muted);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+  .lang button:hover { color: var(--text); }
+  .lang button[aria-pressed="true"] { color: var(--accent); border-color: var(--line); }
+  .lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
   .hero { padding-top: 56px; padding-bottom: 72px; text-align: center; }
   h1 {
@@ -173,56 +188,60 @@
 <header>
   <div class="wrap">
     <a class="brand" href="./">WZ<span>/</span>ROTATION</a>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="pt-BR" lang="pt-BR" aria-pressed="false">PT</button>
+    </div>
   </div>
 </header>
 
 <main>
   <div class="wrap hero">
-    <h1>Always know which map is up next.</h1>
-    <p class="lede">A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.</p>
+    <h1 data-i18n="h1">Always know which map is up next.</h1>
+    <p class="lede" data-i18n="lede">A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.</p>
 
-    <div class="overlay" aria-live="off" title="This is what the app looks like">
+    <div class="overlay" aria-live="off" title="This is what the app looks like" data-i18n-title="overlayTitle">
       <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
       <span class="close" aria-hidden="true">✖</span>
     </div>
-    <p class="live">Live, same clock as the app</p>
+    <p class="live" data-i18n="live">Live, same clock as the app</p>
 
     <div class="download">
       <a class="btn" href="https://github.com/where-are-the-turtles/wz-rotation/releases/latest/download/Rotation.exe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
-        Download for Windows
+        <span data-i18n="download">Download for Windows</span>
       </a>
-      <p class="meta">Rotation.exe · 17 KB · Windows 10 &amp; 11 · No install</p>
+      <p class="meta" data-i18n="meta">Rotation.exe · 17 KB · Windows 10 &amp; 11 · No install</p>
     </div>
   </div>
 
   <section>
     <div class="wrap">
-      <h2>What it does</h2>
+      <h2 data-i18n="featuresTitle">What it does</h2>
       <ul class="features">
         <li>
-          <h3>Stays on top</h3>
-          <p>Sits above your game and other windows, so the timer is always visible.</p>
+          <h3 data-i18n="f1h">Stays on top</h3>
+          <p data-i18n="f1p">Sits above your game and other windows, so the timer is always visible.</p>
         </li>
         <li>
-          <h3>Out of the way</h3>
-          <p>Doesn't appear in the taskbar or Alt+Tab. It's a 270×20 strip and nothing more.</p>
+          <h3 data-i18n="f2h">Out of the way</h3>
+          <p data-i18n="f2p">Doesn't appear in the taskbar or Alt+Tab. It's a 270×20 strip and nothing more.</p>
         </li>
         <li>
-          <h3>Drag and resize</h3>
-          <p>Grab it anywhere to move it, or pull any edge to resize. Hover to show the close button.</p>
+          <h3 data-i18n="f3h">Drag and resize</h3>
+          <p data-i18n="f3p">Grab it anywhere to move it, or pull any edge to resize. Hover to show the close button.</p>
         </li>
         <li>
-          <h3>Remembers its spot</h3>
-          <p>Reopens exactly where you left it, even on a multi-monitor setup.</p>
+          <h3 data-i18n="f4h">Remembers its spot</h3>
+          <p data-i18n="f4p">Reopens exactly where you left it, even on a multi-monitor setup.</p>
         </li>
         <li>
-          <h3>Sharp on any display</h3>
-          <p>Per-monitor DPI aware, so text stays crisp at 125%, 150% and beyond.</p>
+          <h3 data-i18n="f5h">Sharp on any display</h3>
+          <p data-i18n="f5p">Per-monitor DPI aware, so text stays crisp at 125%, 150% and beyond.</p>
         </li>
         <li>
-          <h3>Tiny and offline</h3>
-          <p>A single 17 KB file. No account, no network calls, no background services.</p>
+          <h3 data-i18n="f6h">Tiny and offline</h3>
+          <p data-i18n="f6p">A single 17 KB file. No account, no network calls, no background services.</p>
         </li>
       </ul>
     </div>
@@ -230,32 +249,32 @@
 
   <section>
     <div class="wrap">
-      <h2>Upcoming rotations</h2>
+      <h2 data-i18n="scheduleTitle">Upcoming rotations</h2>
       <table class="schedule">
-        <thead><tr><th>Starts (your time)</th><th>Map</th></tr></thead>
+        <thead><tr><th data-i18n="thStarts">Starts (your time)</th><th data-i18n="thMap">Map</th></tr></thead>
         <tbody id="schedule"></tbody>
       </table>
-      <p class="note">Maps rotate every 10 minutes between Zodiac and Rebirth Island.</p>
+      <p class="note" data-i18n="scheduleNote">Maps rotate every 10 minutes between Zodiac and Rebirth Island.</p>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <h2>Getting started</h2>
+      <h2 data-i18n="startTitle">Getting started</h2>
       <ol class="steps">
-        <li>Download <strong>Rotation.exe</strong> and put it anywhere, for example your Desktop.</li>
-        <li>Double-click to run it. The app isn't code-signed, so Windows SmartScreen may warn you first. Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>.</li>
-        <li>Drag the strip to a corner of your screen. To close it, hover over it and click <kbd>✖</kbd>.</li>
+        <li data-i18n="step1">Download <strong>Rotation.exe</strong> and put it anywhere, for example your Desktop.</li>
+        <li data-i18n="step2">Double-click to run it. The app isn't code-signed, so Windows SmartScreen may warn you first. Click <kbd>More info</kbd>, then <kbd>Run anyway</kbd>.</li>
+        <li data-i18n="step3">Drag the strip to a corner of your screen. To close it, hover over it and click <kbd>✖</kbd>.</li>
       </ol>
-      <p class="note">Requires .NET Framework 4.8, which comes with Windows 10 (May 2019 update or later) and Windows 11.</p>
+      <p class="note" data-i18n="requires">Requires .NET Framework 4.8, which comes with Windows 10 (May 2019 update or later) and Windows 11.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Fan-made tool. Not affiliated with or endorsed by Activision or Call of Duty.</p>
-    <p>Times are calculated from a fixed 10-minute schedule and may be off if the game changes its rotation.</p>
+    <p data-i18n="footer1">Fan-made tool. Not affiliated with or endorsed by Activision or Call of Duty.</p>
+    <p data-i18n="footer2">Times are calculated from a fixed 10-minute schedule and may be off if the game changes its rotation.</p>
   </div>
 </footer>
 
@@ -268,7 +287,7 @@
 
   const overlayText = document.getElementById("overlay-text");
   const scheduleBody = document.getElementById("schedule");
-  const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  let timeFmt;
 
   let lastCycle = null;
   let lastText = "";
@@ -309,7 +328,7 @@
       const tr = document.createElement("tr");
       if (i === 0) tr.className = "now";
       const when = document.createElement("td");
-      when.textContent = i === 0 ? `Now (since ${timeFmt.format(start)})` : timeFmt.format(start);
+      when.textContent = i === 0 ? t("now").replace("{time}", timeFmt.format(start)) : timeFmt.format(start);
       const map = document.createElement("td");
       map.textContent = MAPS[c % MAPS.length];
       tr.append(when, map);
@@ -318,6 +337,87 @@
     scheduleBody.replaceChildren(...rows);
   }
 
+  // ---- i18n -------------------------------------------------------------
+  // English lives in the HTML above; it is read from the DOM at startup.
+  // Strings are trusted (written here), so innerHTML is fine for <strong>/<kbd>.
+  const PT = {
+    title: "WZ Rotation: timer de mapas do Ressurgência para Windows",
+    description: "Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.",
+    h1: "Saiba sempre qual é o próximo mapa.",
+    lede: "Um pequeno overlay para Windows, sempre por cima das outras janelas, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.",
+    overlayTitle: "É assim que o app aparece",
+    live: "Ao vivo, mesmo relógio do app",
+    download: "Baixar para Windows",
+    meta: "Rotation.exe · 17 KB · Windows 10 e 11 · Sem instalação",
+    featuresTitle: "O que ele faz",
+    f1h: "Sempre por cima",
+    f1p: "Fica acima do jogo e das outras janelas, então o timer está sempre visível.",
+    f2h: "Não atrapalha",
+    f2p: "Não aparece na barra de tarefas nem no Alt+Tab. É uma faixa de 270×20 e nada mais.",
+    f3h: "Arraste e redimensione",
+    f3p: "Clique e arraste em qualquer ponto para mover, ou puxe qualquer borda para redimensionar. Passe o mouse para mostrar o botão de fechar.",
+    f4h: "Lembra onde estava",
+    f4p: "Reabre exatamente onde você deixou, mesmo com vários monitores.",
+    f5h: "Nítido em qualquer tela",
+    f5p: "Compatível com DPI por monitor, então o texto fica nítido em 125%, 150% ou mais.",
+    f6h: "Pequeno e offline",
+    f6p: "Um único arquivo de 17 KB. Sem conta, sem acesso à rede, sem serviços em segundo plano.",
+    scheduleTitle: "Próximas rotações",
+    thStarts: "Início (seu horário)",
+    thMap: "Mapa",
+    now: "Agora (desde {time})",
+    scheduleNote: "Os mapas alternam a cada 10 minutos entre Zodiac e Rebirth Island.",
+    startTitle: "Como começar",
+    step1: "Baixe o <strong>Rotation.exe</strong> e coloque onde quiser, por exemplo na Área de Trabalho.",
+    step2: "Clique duas vezes para abrir. O app não tem assinatura digital, então o Windows SmartScreen pode mostrar um aviso antes. Clique em <kbd>Mais informações</kbd> e depois em <kbd>Executar assim mesmo</kbd>.",
+    step3: "Arraste a faixa para um canto da tela. Para fechar, passe o mouse sobre ela e clique em <kbd>✖</kbd>.",
+    requires: "Requer o .NET Framework 4.8, que já vem no Windows 10 (atualização de maio de 2019 ou posterior) e no Windows 11.",
+    footer1: "Ferramenta feita por fãs. Não é afiliada nem endossada pela Activision ou Call of Duty.",
+    footer2: "Os horários são calculados a partir de uma rotação fixa de 10 minutos e podem estar errados se o jogo mudar a rotação.",
+  };
+
+  const metaDesc = document.querySelector('meta[name="description"]');
+  const EN = {
+    title: document.title,
+    description: metaDesc.content,
+    now: "Now (since {time})",
+  };
+  document.querySelectorAll("[data-i18n]").forEach(el => { EN[el.dataset.i18n] = el.innerHTML; });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { EN[el.dataset.i18nTitle] = el.title; });
+
+  const STRINGS = { "en": EN, "pt-BR": PT };
+  let lang = "en";
+  const t = key => STRINGS[lang][key] ?? EN[key];
+
+  function setLang(next, save) {
+    lang = STRINGS[next] ? next : "en";
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    metaDesc.content = t("description");
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    timeFmt = new Intl.DateTimeFormat(lang === "en" ? undefined : lang, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    if (save) {
+      try { localStorage.setItem("lang", lang); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set("lang", lang === "pt-BR" ? "pt" : "en");
+      history.replaceState(null, "", url);
+    }
+    if (lastCycle !== null) renderSchedule(lastCycle);
+  }
+
+  function initialLang() {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (q) return q.toLowerCase().startsWith("pt") ? "pt-BR" : "en";
+    try { const s = localStorage.getItem("lang"); if (s) return s; } catch {}
+    const pref = (navigator.languages || [navigator.language]).find(l => /^(pt|en)\b/i.test(l)) || "";
+    return /^pt/i.test(pref) ? "pt-BR" : "en";
+  }
+
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
+
+  setLang(initialLang(), false);
   tick();
   setInterval(tick, 250);
 </script>
