@@ -912,20 +912,32 @@
       expand();
     });
 
+    // all: close completely, not one stage at a time (a tap on the clock).
+    function shrink(all = false) {
+      if (document.fullscreenElement) {
+        // fullscreenchange drops a stage
+        document.exitFullscreen().then(() => { if (all) setStage(0); }, () => { });
+      } else {
+        setStage(0);
+      }
+    }
+
     // A tap anywhere on the small bar expands it too: people tap the bar before
-    // they find the icon. Once expanded, only the buttons act, so a stray tap
-    // cannot shrink it. Keyboard users have the button itself.
+    // they find the icon. On touch devices a tap anywhere on the expanded clock
+    // closes it again; on desktop only the buttons act once expanded, so a
+    // stray click cannot shrink it. Keyboard users have the buttons themselves.
+    // The media query alone misses some phones (several Android models report
+    // a hovering pointer), so the pointer that made the tap decides too.
+    let lastPointer = "";
+    overlay.addEventListener("pointerdown", e => { lastPointer = e.pointerType; });
     overlay.addEventListener("click", () => {
       if (stage === 0) expand();
+      else if (touch || lastPointer === "touch" || lastPointer === "pen") shrink(true);
     });
 
     fsLess.addEventListener("click", e => {
       e.stopPropagation();
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => { }); // fullscreenchange drops a stage
-      } else {
-        setStage(0);
-      }
+      shrink();
     });
 
     // Leaving the display (Esc, the button, a back gesture) returns to the
