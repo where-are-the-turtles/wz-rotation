@@ -242,7 +242,7 @@
       min-width: 0;
       padding: 0 4vw;
       font-size: min(5.4vw, 22vh);
-      background: #1a1a1a;
+      background: #111111;
       box-shadow: none;
       cursor: default;
     }
@@ -258,6 +258,22 @@
     .overlay.is-full .fs svg {
       width: 28px;
       height: 28px;
+    }
+
+    /* On phones the expanded overlay is a clock, not a replica of the Windows
+     window, so it follows the system theme. iPhone Safari keeps the status
+     bar visible above it, tinted with the light theme-color (#fafafa). */
+    @media (hover: none) and (pointer: coarse) and (prefers-color-scheme: light) {
+      .overlay.is-full {
+        background: #fafafa;
+        color: var(--text);
+      }
+
+      .overlay.is-full .fs,
+      .overlay.is-full .fs:hover,
+      .overlay.is-full .fs:focus-visible {
+        color: var(--text);
+      }
     }
 
     .live {
@@ -502,8 +518,8 @@
 
     @media (max-width: 560px) {
       .overlay {
-        font-size: 15px;
-        height: 36px;
+        font-size: 16px;
+        height: 40px;
         padding: 0 30px;
         min-width: 100%;
       }
