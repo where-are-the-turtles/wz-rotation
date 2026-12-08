@@ -189,6 +189,14 @@
       color: #fff;
     }
 
+    /* The ✖ only shows on hover, which touch screens fake on tap; there it just
+     sits next to the full-screen button and closes nothing. */
+    @media (hover: none) {
+      .overlay .close {
+        display: none;
+      }
+    }
+
     .overlay .arrow {
       color: var(--amber);
       margin: 0 .5ch;
@@ -827,15 +835,17 @@
     document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 
     // ---- Full screen ------------------------------------------------------
-    // Two stages: 1 fills the browser window (.is-full), 2 also takes over the
-    // whole display through the Fullscreen API. Where that API is missing
-    // (iPhone Safari), stage 1 is as far as it goes. "Less" and Esc step back
-    // one stage at a time.
+    // Desktop has two stages: 1 fills the browser window (.is-full), 2 also
+    // takes over the whole display through the Fullscreen API. "Less" and Esc
+    // step back one stage at a time.
+    // Touch devices have one: full screen or not. It uses the Fullscreen API
+    // where there is one (Android) and .is-full alone where not (iPhone Safari).
     const overlay = document.querySelector(".overlay");
     const fsLess = document.getElementById("fs-less");
     const fsMore = document.getElementById("fs-more");
     const canDisplay = !!(document.fullscreenEnabled && overlay.requestFullscreen);
-    const maxStage = canDisplay ? 2 : 1;
+    const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    const maxStage = canDisplay && !touch ? 2 : 1;
     let stage = 0;
     let wakeLock = null;
 
@@ -848,8 +858,13 @@
     function updateFsButton() {
       fsLess.hidden = stage === 0;
       fsMore.hidden = stage === maxStage;
-      label(fsLess, stage === 2 ? "exitFull" : "restore");
-      label(fsMore, stage === 0 ? "fillWindow" : "fullScreen");
+      if (touch) {
+        label(fsLess, "exitFull");
+        label(fsMore, "fullScreen");
+      } else {
+        label(fsLess, stage === 2 ? "exitFull" : "restore");
+        label(fsMore, stage === 0 ? "fillWindow" : "fullScreen");
+      }
     }
 
     // Keep the screen on while the countdown fills it.
@@ -882,6 +897,7 @@
       e.stopPropagation();
       if (stage === 0) {
         setStage(1);
+        if (touch && canDisplay) overlay.requestFullscreen().catch(() => { });
       } else if (stage === 1 && canDisplay) {
         overlay.requestFullscreen().then(() => setStage(2), () => { });
       }
@@ -890,15 +906,18 @@
     fsLess.addEventListener("click", e => {
       e.stopPropagation();
       if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => { }); // fullscreenchange drops to stage 1
+        document.exitFullscreen().catch(() => { }); // fullscreenchange drops a stage
       } else {
         setStage(0);
       }
     });
 
-    // Leaving the display (Esc, the button, a back gesture) returns to the window stage.
+    // Leaving the display (Esc, the button, a back gesture) returns to the
+    // window stage on desktop, and straight to normal on touch devices.
     document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement && stage === 2) setStage(1);
+      if (document.fullscreenElement) return;
+      if (stage === 2) setStage(1);
+      else if (touch && stage === 1) setStage(0);
     });
 
     // Esc in stage 1. In stage 2 the browser handles Esc itself.
