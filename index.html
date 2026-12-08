@@ -165,36 +165,8 @@
       color: #fff;
       font: 700 22px/1 var(--mono);
       white-space: nowrap;
-      cursor: move;
       box-shadow: 0 0 0 1px #2a2a2a, 0 18px 50px var(--shadow);
       user-select: none;
-    }
-
-    .overlay .close {
-      position: absolute;
-      top: 4px;
-      right: 8px;
-      font-size: 13px;
-      color: #b4b4b4;
-      opacity: 0;
-      transition: opacity .12s;
-      cursor: pointer;
-    }
-
-    .overlay:hover .close {
-      opacity: 1;
-    }
-
-    .overlay .close:hover {
-      color: #fff;
-    }
-
-    /* The ✖ only shows on hover, which touch screens fake on tap; there it just
-     sits next to the full-screen button and closes nothing. */
-    @media (hover: none) {
-      .overlay .close {
-        display: none;
-      }
     }
 
     .overlay .arrow {
@@ -202,10 +174,13 @@
       margin: 0 .5ch;
     }
 
+    /* Centred on the text line in the small bar; full screen moves it to the
+     corner. */
     .overlay .fs-btns {
       position: absolute;
-      bottom: 4px;
+      top: 50%;
       right: 6px;
+      transform: translateY(-50%);
       display: flex;
       gap: 6px;
     }
@@ -217,8 +192,8 @@
       background: none;
       border: 0;
       border-radius: 3px;
-      color: #b4b4b4;
-      opacity: .55;
+      color: #e6e6e6;
+      opacity: .7;
       cursor: pointer;
       transition: opacity .12s;
     }
@@ -244,6 +219,15 @@
       height: 16px;
     }
 
+    /* Fingers need a bigger target: pad the hit area without moving the icon.
+     Must follow .fs above, whose padding: 0 would otherwise win. */
+    @media (hover: none) {
+      .overlay .fs {
+        padding: 8px;
+        margin: -8px;
+      }
+    }
+
     /* Stage 1 fills the browser window (fixed layer); stage 2 adds the
      Fullscreen API on top to take over the whole display. */
     .overlay.is-full {
@@ -261,11 +245,9 @@
       cursor: default;
     }
 
-    .overlay.is-full .close {
-      display: none;
-    }
-
     .overlay.is-full .fs-btns {
+      top: auto;
+      transform: none;
       bottom: 20px;
       right: 20px;
       gap: 16px;
@@ -532,7 +514,8 @@
   </style>
   <!-- Cloudflare Web Analytics -->
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
-    data-cf-beacon='{"token": "2a9a06b72f6d48608c9d0cd37178582e"}'></script><!-- End Cloudflare Web Analytics -->
+    data-cf-beacon='{"token": "2a9a06b72f6d48608c9d0cd37178582e"}'></script>
+  <!-- End Cloudflare Web Analytics -->
 </head>
 
 <body>
@@ -555,7 +538,6 @@
 
       <div class="overlay" aria-live="off" title="É assim que o app aparece" data-i18n-title="overlayTitle">
         <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
-        <span class="close" aria-hidden="true">✖</span>
         <div class="fs-btns">
           <button type="button" class="fs" id="fs-less" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
