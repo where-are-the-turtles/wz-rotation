@@ -8,6 +8,22 @@
   <meta name="description"
     content="Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
   <link rel="icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-title" content="WZ Rotation">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WZ Rotation">
+  <meta property="og:description"
+    content="Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
+  <meta property="og:url" content="https://where-are-the-turtles.github.io/wz-rotation/">
+  <meta property="og:image" content="https://where-are-the-turtles.github.io/wz-rotation/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     :root {
       --bg: #111111;
@@ -722,6 +738,11 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) tick();
     });
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
+    }
   </script>
 </body>
 
