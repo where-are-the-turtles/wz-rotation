@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION when the list below changes.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `wz-rotation-${VERSION}`;
 const PRECACHE = [
   "./",
