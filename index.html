@@ -194,6 +194,80 @@
       margin: 0 .5ch;
     }
 
+    .overlay .fs-btns {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .overlay .fs {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 3px;
+      color: #b4b4b4;
+      opacity: .55;
+      cursor: pointer;
+      transition: opacity .12s;
+    }
+
+    .overlay .fs[hidden] {
+      display: none;
+    }
+
+    .overlay .fs:hover,
+    .overlay .fs:focus-visible {
+      opacity: 1;
+      color: #fff;
+    }
+
+    .overlay .fs:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 1px;
+    }
+
+    .overlay .fs svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Stage 1 fills the browser window (fixed layer); stage 2 adds the
+     Fullscreen API on top to take over the whole display. */
+    .overlay.is-full {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      min-width: 0;
+      padding: 0 4vw;
+      font-size: min(5.4vw, 22vh);
+      background: #1a1a1a;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .overlay.is-full .close {
+      display: none;
+    }
+
+    .overlay.is-full .fs-btns {
+      bottom: 20px;
+      right: 20px;
+      gap: 16px;
+    }
+
+    .overlay.is-full .fs svg {
+      width: 28px;
+      height: 28px;
+    }
+
     .live {
       position: relative;
       width: fit-content;
@@ -471,6 +545,20 @@
       <div class="overlay" aria-live="off" title="É assim que o app aparece" data-i18n-title="overlayTitle">
         <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
         <span class="close" aria-hidden="true">✖</span>
+        <div class="fs-btns">
+          <button type="button" class="fs" id="fs-less" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+            </svg>
+          </button>
+          <button type="button" class="fs" id="fs-more" aria-label="Expandir na janela" title="Expandir na janela">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+          </button>
+        </div>
       </div>
       <p class="live" data-i18n="live">Ao vivo, mesmo relógio do app</p>
 
@@ -684,6 +772,10 @@
       madeBy: 'Made by <a href="https://github.com/where-are-the-turtles">Where Are The Turtles</a>',
       footer1: "Fan-made tool. Not affiliated with or endorsed by Activision or Call of Duty.",
       footer2: "Times are calculated from a fixed 10-minute schedule and may be off if the game changes its rotation.",
+      fillWindow: "Fill the window",
+      fullScreen: "Full screen",
+      restore: "Restore",
+      exitFull: "Exit full screen",
     };
 
     const metaDesc = document.querySelector('meta[name="description"]');
@@ -691,6 +783,10 @@
       title: document.title,
       description: metaDesc.content,
       now: "Agora (desde {time})",
+      fillWindow: "Expandir na janela",
+      fullScreen: "Tela cheia",
+      restore: "Voltar ao normal",
+      exitFull: "Sair da tela cheia",
     };
     document.querySelectorAll("[data-i18n]").forEach(el => { PT[el.dataset.i18n] = el.innerHTML; });
     document.querySelectorAll("[data-i18n-title]").forEach(el => { PT[el.dataset.i18nTitle] = el.title; });
@@ -717,6 +813,7 @@
         history.replaceState(null, "", url);
       }
       if (lastCycle !== null) renderSchedule(lastCycle);
+      updateFsButton();
     }
 
     function initialLang() {
@@ -729,14 +826,98 @@
 
     document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 
+    // ---- Full screen ------------------------------------------------------
+    // Two stages: 1 fills the browser window (.is-full), 2 also takes over the
+    // whole display through the Fullscreen API. Where that API is missing
+    // (iPhone Safari), stage 1 is as far as it goes. "Less" and Esc step back
+    // one stage at a time.
+    const overlay = document.querySelector(".overlay");
+    const fsLess = document.getElementById("fs-less");
+    const fsMore = document.getElementById("fs-more");
+    const canDisplay = !!(document.fullscreenEnabled && overlay.requestFullscreen);
+    const maxStage = canDisplay ? 2 : 1;
+    let stage = 0;
+    let wakeLock = null;
+
+    function label(btn, key) {
+      const text = t(key);
+      btn.setAttribute("aria-label", text);
+      btn.title = text;
+    }
+
+    function updateFsButton() {
+      fsLess.hidden = stage === 0;
+      fsMore.hidden = stage === maxStage;
+      label(fsLess, stage === 2 ? "exitFull" : "restore");
+      label(fsMore, stage === 0 ? "fillWindow" : "fullScreen");
+    }
+
+    // Keep the screen on while the countdown fills it.
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator) || wakeLock) return;
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } catch { }
+    }
+
+    function setStage(next) {
+      const hadFocus = overlay.contains(document.activeElement);
+      stage = next;
+      overlay.classList.toggle("is-full", stage > 0);
+      updateFsButton();
+      if (stage > 0) {
+        requestWakeLock();
+      } else if (wakeLock) {
+        wakeLock.release().catch(() => { });
+        wakeLock = null;
+      }
+      // The clicked button may have just been hidden; keep focus in the overlay.
+      if (hadFocus && overlay.contains(document.activeElement) === false) {
+        (fsMore.hidden ? fsLess : fsMore).focus();
+      }
+    }
+
+    fsMore.addEventListener("click", e => {
+      e.stopPropagation();
+      if (stage === 0) {
+        setStage(1);
+      } else if (stage === 1 && canDisplay) {
+        overlay.requestFullscreen().then(() => setStage(2), () => { });
+      }
+    });
+
+    fsLess.addEventListener("click", e => {
+      e.stopPropagation();
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => { }); // fullscreenchange drops to stage 1
+      } else {
+        setStage(0);
+      }
+    });
+
+    // Leaving the display (Esc, the button, a back gesture) returns to the window stage.
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && stage === 2) setStage(1);
+    });
+
+    // Esc in stage 1. In stage 2 the browser handles Esc itself.
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && stage === 1 && !document.fullscreenElement) setStage(0);
+    });
+
     setLang(initialLang(), false);
     tick();
     setInterval(tick, 250);
 
     // Background tabs throttle timers (Chrome can hold them for up to a minute),
     // so redraw immediately when the tab becomes visible again.
+    // The browser also drops the wake lock when the tab is hidden.
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) tick();
+      if (!document.hidden) {
+        tick();
+        if (stage > 0) requestWakeLock();
+      }
     });
   </script>
   <script>
