@@ -165,6 +165,7 @@
       color: #fff;
       font: 700 22px/1 var(--mono);
       white-space: nowrap;
+      cursor: pointer;
       box-shadow: 0 0 0 1px #2a2a2a, 0 18px 50px var(--shadow);
       user-select: none;
     }
@@ -202,6 +203,7 @@
       display: none;
     }
 
+    .overlay:not(.is-full):hover .fs,
     .overlay .fs:hover,
     .overlay .fs:focus-visible {
       opacity: 1;
@@ -215,8 +217,8 @@
 
     .overlay .fs svg {
       display: block;
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
     }
 
     /* Fingers need a bigger target: pad the hit area without moving the icon.
@@ -536,7 +538,7 @@
       <p class="lede" data-i18n="lede">Um pequeno overlay para Windows, sempre por cima das outras janelas, que faz a
         contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.</p>
 
-      <div class="overlay" aria-live="off" title="É assim que o app aparece" data-i18n-title="overlayTitle">
+      <div class="overlay" aria-live="off" title="Clique para expandir" data-i18n-title="overlayTitle">
         <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
         <div class="fs-btns">
           <button type="button" class="fs" id="fs-less" hidden>
@@ -732,7 +734,7 @@
       description: "A tiny always-on-top Windows overlay that counts down to the next Warzone Resurgence map rotation.",
       h1: "Always know which map is up next.",
       lede: "A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.",
-      overlayTitle: "This is what the app looks like",
+      overlayTitle: "Click to expand",
       live: "Live, same clock as the app",
       download: "Download for Windows",
       meta: "Rotation.exe · 17 KB · Windows 10 &amp; 11 · No install",
@@ -841,6 +843,8 @@
     }
 
     function updateFsButton() {
+      // Only the small bar expands on click; the expanded one says nothing.
+      overlay.title = stage === 0 ? t("overlayTitle") : "";
       fsLess.hidden = stage === 0;
       fsMore.hidden = stage === maxStage;
       if (touch) {
@@ -878,14 +882,25 @@
       }
     }
 
-    fsMore.addEventListener("click", e => {
-      e.stopPropagation();
+    function expand() {
       if (stage === 0) {
         setStage(1);
         if (touch && canDisplay) overlay.requestFullscreen().catch(() => { });
       } else if (stage === 1 && canDisplay) {
         overlay.requestFullscreen().then(() => setStage(2), () => { });
       }
+    }
+
+    fsMore.addEventListener("click", e => {
+      e.stopPropagation();
+      expand();
+    });
+
+    // A tap anywhere on the small bar expands it too: people tap the bar before
+    // they find the icon. Once expanded, only the buttons act, so a stray tap
+    // cannot shrink it. Keyboard users have the button itself.
+    overlay.addEventListener("click", () => {
+      if (stage === 0) expand();
     });
 
     fsLess.addEventListener("click", e => {
