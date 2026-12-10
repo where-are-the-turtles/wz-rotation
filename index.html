@@ -255,11 +255,12 @@
       cursor: default;
     }
 
+    /* Corners stay clear of notches and the home indicator. */
     .overlay.is-full .fs-btns {
       top: auto;
       transform: none;
-      bottom: 20px;
-      right: 20px;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      right: max(20px, env(safe-area-inset-right));
       gap: 16px;
     }
 
@@ -268,7 +269,8 @@
       height: 28px;
     }
 
-    /* Small turtle in the corner, only while expanded. */
+    /* Small turtle in the corner, only while expanded. Sits on the same
+     baseline as the buttons (36px logo vs 28px icon: 4px lower). */
     .overlay .fs-logo {
       display: none;
     }
@@ -276,12 +278,50 @@
     .overlay.is-full .fs-logo {
       display: block;
       position: absolute;
-      top: 20px;
-      left: 20px;
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) - 4px);
+      left: max(20px, env(safe-area-inset-left));
       width: 36px;
       height: 36px;
       image-rendering: pixelated;
       pointer-events: none;
+    }
+
+    /* Portrait: one line would be width-bound and tiny, so stack it with
+     the countdown as the hero. "9:59" is 4ch ≈ 2.4em wide in a mono font. */
+    @media (orientation: portrait) {
+      .overlay.is-full #overlay-text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2vh;
+        font-size: min(7.5vw, 5vh);
+      }
+
+      .overlay.is-full .time {
+        font-size: min(32vw, 30vh);
+        line-height: 1;
+      }
+    }
+
+    /* Last minute: the countdown turns amber; last 10 s it also pulses. */
+    .overlay.is-full.soon .time {
+      color: var(--amber);
+    }
+
+    .overlay.is-full.final .time {
+      animation: final-pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes final-pulse {
+      50% {
+        opacity: .5;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .overlay.is-full.final .time {
+        animation: none;
+      }
     }
 
     /* On phones the expanded overlay is a clock, not a replica of the Windows
@@ -297,6 +337,12 @@
       .overlay.is-full .fs:hover,
       .overlay.is-full .fs:focus-visible {
         color: var(--text);
+      }
+
+      /* The bright amber washes out on white; use the darker light accent. */
+      .overlay.is-full .arrow,
+      .overlay.is-full.soon .time {
+        color: var(--accent);
       }
     }
 
@@ -585,7 +631,8 @@
 
       <div class="overlay" aria-live="off" title="Clique para expandir" data-i18n-title="overlayTitle">
         <img class="fs-logo" src="assets/icon-192.png" width="192" height="192" alt="">
-        <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
+        <span id="overlay-text"><span class="cur">Zodiac</span> <span class="time">0:00</span><span class="nxt"><span
+              class="arrow">➜</span>Rebirth Island</span></span>
         <div class="fs-btns">
           <button type="button" class="fs" id="fs-less" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
@@ -742,11 +789,21 @@
       const text = `${current} ${min}:${sec}|${next}`;
       if (text !== lastText) {
         lastText = text;
+        // Separate parts so the expanded portrait view can stack them.
+        const span = (className, ...children) => {
+          const el = document.createElement("span");
+          el.className = className;
+          el.append(...children);
+          return el;
+        };
         overlayText.replaceChildren(
-          `${current} ${min}:${sec}`,
-          Object.assign(document.createElement("span"), { className: "arrow", textContent: "➜" }),
-          next
+          span("cur", current),
+          " ",
+          span("time", `${min}:${sec}`),
+          span("nxt", span("arrow", "➜"), next)
         );
+        overlayText.parentElement.classList.toggle("soon", total < 60);
+        overlayText.parentElement.classList.toggle("final", total < 10);
       }
 
       if (cycle !== lastCycle) {
