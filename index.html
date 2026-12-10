@@ -4,6 +4,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Disable zoom only when running as an installed PWA (standalone window).
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+      document.querySelector('meta[name=viewport]').content =
+        'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
+      // iOS pinch gestures
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    }
+  </script>
   <title>WZ Rotation</title>
   <meta name="description"
     content="Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
@@ -175,8 +184,7 @@
       margin: 0 .5ch;
     }
 
-    /* Centred on the text line in the small bar; full screen moves it to the
-     corner. */
+    /* Centred in the small bar; moved to the corner when expanded. */
     .overlay .fs-btns {
       position: absolute;
       top: 50%;
@@ -494,9 +502,8 @@
       height: auto;
     }
 
-    /* On phones the full 1418px screenshot shrinks to ~25% and the overlay text
-     becomes a few pixels tall. Show a crop around the overlay and the arrow
-     instead: source region x 500–960, y 0–345 (460×345, 4:3). */
+    /* Phones: crop to the overlay and arrow so the text stays readable.
+     Source region x 500–960, y 0–345 (4:3). */
     @media (max-width: 640px) {
       .shot-frame {
         width: 100%;
@@ -527,6 +534,12 @@
       .hero {
         padding-top: 32px;
         padding-bottom: 56px;
+      }
+    }
+
+    @media (display-mode: standalone) {
+      html {
+        touch-action: pan-x pan-y;
       }
     }
   </style>
@@ -701,7 +714,7 @@
       const now = Date.now();
       const elapsed = now - EPOCH;
       const remaining = CYCLE_MS - (elapsed % CYCLE_MS);
-      const total = Math.max(0, Math.floor(remaining / 1000));
+      const total = Math.floor(remaining / 1000);
       const min = Math.floor(total / 60);
       const sec = String(total % 60).padStart(2, "0");
 
@@ -838,11 +851,8 @@
     document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
 
     // ---- Full screen ------------------------------------------------------
-    // Desktop has two stages: 1 fills the browser window (.is-full), 2 also
-    // takes over the whole display through the Fullscreen API. "Less" and Esc
-    // step back one stage at a time.
-    // Touch devices have one: full screen or not. It uses the Fullscreen API
-    // where there is one (Android) and .is-full alone where not (iPhone Safari).
+    // Desktop: stage 1 fills the window (.is-full), stage 2 adds the
+    // Fullscreen API. Touch: one stage, Fullscreen API where available.
     const overlay = document.querySelector(".overlay");
     const fsLess = document.getElementById("fs-less");
     const fsMore = document.getElementById("fs-more");
@@ -859,7 +869,6 @@
     }
 
     function updateFsButton() {
-      // Only the small bar expands on click; the expanded one says nothing.
       overlay.title = stage === 0 ? t("overlayTitle") : "";
       fsLess.hidden = stage === 0;
       fsMore.hidden = stage === maxStage;
@@ -912,7 +921,7 @@
       expand();
     });
 
-    // all: close completely, not one stage at a time (a tap on the clock).
+    // all: close fully instead of one stage back.
     function shrink(all = false) {
       if (document.fullscreenElement) {
         // fullscreenchange drops a stage
@@ -922,12 +931,8 @@
       }
     }
 
-    // A tap anywhere on the small bar expands it too: people tap the bar before
-    // they find the icon. On touch devices a tap anywhere on the expanded clock
-    // closes it again; on desktop only the buttons act once expanded, so a
-    // stray click cannot shrink it. Keyboard users have the buttons themselves.
-    // The media query alone misses some phones (several Android models report
-    // a hovering pointer), so the pointer that made the tap decides too.
+    // Tapping the bar expands it; on touch, tapping the expanded clock closes it.
+    // pointerType backs up the media query, which some Androids get wrong.
     let lastPointer = "";
     overlay.addEventListener("pointerdown", e => { lastPointer = e.pointerType; });
     overlay.addEventListener("click", () => {
@@ -940,8 +945,7 @@
       shrink();
     });
 
-    // Leaving the display (Esc, the button, a back gesture) returns to the
-    // window stage on desktop, and straight to normal on touch devices.
+    // Exiting fullscreen: desktop drops to stage 1, touch closes.
     document.addEventListener("fullscreenchange", () => {
       if (document.fullscreenElement) return;
       if (stage === 2) setStage(1);
@@ -957,9 +961,7 @@
     tick();
     setInterval(tick, 250);
 
-    // Background tabs throttle timers (Chrome can hold them for up to a minute),
-    // so redraw immediately when the tab becomes visible again.
-    // The browser also drops the wake lock when the tab is hidden.
+    // Throttled timers and a dropped wake lock: catch up when the tab returns.
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         tick();
