@@ -268,6 +268,22 @@
       height: 28px;
     }
 
+    /* Small turtle in the corner, only while expanded. */
+    .overlay .fs-logo {
+      display: none;
+    }
+
+    .overlay.is-full .fs-logo {
+      display: block;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      width: 36px;
+      height: 36px;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
     /* On phones the expanded overlay is a clock, not a replica of the Windows
      window, so it follows the system theme. iPhone Safari keeps the status
      bar visible above it, tinted with the light theme-color (#fafafa). */
@@ -568,6 +584,7 @@
         contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.</p>
 
       <div class="overlay" aria-live="off" title="Clique para expandir" data-i18n-title="overlayTitle">
+        <img class="fs-logo" src="assets/icon-192.png" width="192" height="192" alt="">
         <span id="overlay-text">Zodiac 0:00<span class="arrow">➜</span>Rebirth Island</span>
         <div class="fs-btns">
           <button type="button" class="fs" id="fs-less" hidden>
@@ -893,6 +910,7 @@
     function setStage(next) {
       const hadFocus = overlay.contains(document.activeElement);
       stage = next;
+      try { localStorage.setItem("fsStage", String(stage)); } catch { }
       overlay.classList.toggle("is-full", stage > 0);
       updateFsButton();
       if (stage > 0) {
@@ -958,6 +976,11 @@
     });
 
     setLang(initialLang(), false);
+
+    // Reopen expanded if it was left that way. Browsers only grant the
+    // Fullscreen API on a user gesture, so this restores the window fill.
+    try { if (Number(localStorage.getItem("fsStage")) > 0) setStage(1); } catch { }
+
     tick();
     setInterval(tick, 250);
 
