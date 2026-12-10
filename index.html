@@ -110,7 +110,7 @@
 
     .lang {
       display: flex;
-      gap: 2px;
+      gap: 8px;
       font: 700 12px/1 var(--mono);
     }
 
@@ -123,6 +123,14 @@
       border-radius: 4px;
       padding: 6px 8px;
       cursor: pointer;
+      position: relative;
+    }
+
+    /* 44px touch target without making the buttons look bigger. */
+    .lang button::after {
+      content: "";
+      position: absolute;
+      inset: -9px -5px;
     }
 
     .lang button:hover {
@@ -421,6 +429,7 @@
       margin-top: 12px;
       color: var(--muted);
       font-size: 14px;
+      text-wrap: balance;
     }
 
     section {
@@ -467,6 +476,13 @@
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    /* Time column hugs its content; the map column takes the rest. */
+    .schedule th:last-child,
+    .schedule td:last-child {
+      width: 100%;
     }
 
     .schedule th {
@@ -565,7 +581,7 @@
     }
 
     /* Phones: crop to the overlay and arrow so the text stays readable.
-     Source region x 500–960, y 0–345 (4:3). */
+     Source region x 552–912, y 0–270 (4:3), close to 1:1 on a phone. */
     @media (max-width: 640px) {
       .shot-frame {
         width: 100%;
@@ -574,8 +590,8 @@
       }
 
       .shot img {
-        width: calc(1418 / 460 * 100%);
-        margin-left: calc(-500 / 460 * 100%);
+        width: calc(1418 / 360 * 100%);
+        margin-left: calc(-552 / 360 * 100%);
       }
     }
 
@@ -595,7 +611,49 @@
 
       .hero {
         padding-top: 32px;
-        padding-bottom: 56px;
+        padding-bottom: 44px;
+      }
+
+      section {
+        padding: 36px 0;
+      }
+
+      h2 {
+        margin-bottom: 18px;
+      }
+    }
+
+    /* Touch: the full-screen clock is what works on a phone, so point at it;
+     the Windows download steps back to a secondary button. */
+    .live .tap {
+      display: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .live .desk {
+        display: none;
+      }
+
+      .live .tap {
+        display: inline;
+      }
+
+      .download {
+        margin-top: 36px;
+      }
+
+      .btn {
+        background: none;
+        color: var(--text);
+        box-shadow: inset 0 0 0 1px var(--line);
+        font-size: 15px;
+        padding: 11px 20px;
+      }
+
+      .btn svg {
+        width: 16px;
+        height: 16px;
+        color: var(--accent);
       }
     }
 
@@ -648,7 +706,8 @@
           </button>
         </div>
       </div>
-      <p class="live" data-i18n="live">Ao vivo, mesmo relógio do app</p>
+      <p class="live"><span class="desk" data-i18n="live">Ao vivo, mesmo relógio do app</span><span class="tap"
+          data-i18n="liveTap">Ao vivo · toque para tela cheia</span></p>
 
       <div class="download">
         <a class="btn"
@@ -659,7 +718,7 @@
           </svg>
           <span data-i18n="download">Baixar para Windows</span>
         </a>
-        <p class="meta" data-i18n="meta">Rotation.exe · 17 KB · Windows 10 e 11 · Sem instalação</p>
+        <p class="meta" data-i18n="meta">Rotation.exe · 17&nbsp;KB · Windows&nbsp;10&nbsp;e&nbsp;11 · Sem&nbsp;instalação</p>
       </div>
     </div>
 
@@ -839,8 +898,9 @@
       lede: "A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.",
       overlayTitle: "Click to expand",
       live: "Live, same clock as the app",
+      liveTap: "Live · tap for full screen",
       download: "Download for Windows",
-      meta: "Rotation.exe · 17 KB · Windows 10 &amp; 11 · No install",
+      meta: "Rotation.exe · 17&nbsp;KB · Windows&nbsp;10&nbsp;&amp;&nbsp;11 · No&nbsp;install",
       shotTitle: "In game",
       shotAlt: "The Rotation overlay at the top of the screen, above the Warzone main menu, showing Zodiac 8:46 ➜ Rebirth Island",
       shotCaption: "Parked at the top of the screen, right next to the in-game performance stats.",
@@ -860,7 +920,7 @@
       scheduleTitle: "Upcoming rotations",
       thStarts: "Starts (your time)",
       thMap: "Map",
-      now: "Now (since {time})",
+      now: "Now · {time}",
       scheduleNote: "Maps rotate every 10 minutes between Zodiac and Rebirth Island.",
       startTitle: "Getting started",
       step1: "Download <strong>Rotation.exe</strong> and put it anywhere, for example your Desktop.",
@@ -880,7 +940,7 @@
     const PT = {
       title: document.title,
       description: metaDesc.content,
-      now: "Agora (desde {time})",
+      now: "Agora · {time}",
       fillWindow: "Expandir na janela",
       fullScreen: "Tela cheia",
       restore: "Voltar ao normal",
