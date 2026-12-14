@@ -15,7 +15,7 @@
   </script>
   <title>WZ Rotation</title>
   <meta name="description"
-    content="Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
+    content="Um pequeno overlay para Windows que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
   <link rel="icon" href="favicon.ico">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -27,7 +27,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="WZ Rotation">
   <meta property="og:description"
-    content="Um pequeno overlay para Windows, sempre por cima, que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
+    content="Um pequeno overlay para Windows que faz a contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.">
   <meta property="og:url" content="https://where-are-the-turtles.github.io/wz-rotation/">
   <meta property="og:image" content="https://where-are-the-turtles.github.io/wz-rotation/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -684,8 +684,8 @@
   <main>
     <div class="wrap hero">
       <h1 data-i18n="h1">Saiba sempre qual é o próximo mapa.</h1>
-      <p class="lede" data-i18n="lede">Um pequeno overlay para Windows, sempre por cima das outras janelas, que faz a
-        contagem regressiva até a próxima rotação de mapas do Ressurgência no Warzone.</p>
+      <p class="lede" data-i18n="lede">Um pequeno overlay para Windows que fica por cima do jogo e faz a contagem
+        regressiva até a próxima rotação de mapas do Ressurgência no Warzone.</p>
 
       <div class="overlay" aria-live="off" title="Clique para expandir" data-i18n-title="overlayTitle">
         <img class="fs-logo" src="assets/icon-192.png" width="192" height="192" alt="">
@@ -742,8 +742,9 @@
         <h2 data-i18n="featuresTitle">O que ele faz</h2>
         <ul class="features">
           <li>
-            <h3 data-i18n="f1h">Sempre por cima</h3>
-            <p data-i18n="f1p">Fica acima do jogo e das outras janelas, então o timer está sempre visível.</p>
+            <h3 data-i18n="f1h">Por cima do jogo</h3>
+            <p data-i18n="f1p">Fica acima do jogo e das outras janelas com o jogo em tela cheia sem bordas ou em janela.
+              <strong>Não funciona em tela cheia exclusiva.</strong></p>
           </li>
           <li>
             <h3 data-i18n="f2h">Não atrapalha</h3>
@@ -893,9 +894,9 @@
     // Strings are trusted (written here), so innerHTML is fine for <strong>/<kbd>.
     const EN = {
       title: "WZ Rotation",
-      description: "A tiny always-on-top Windows overlay that counts down to the next Warzone Resurgence map rotation.",
+      description: "A tiny Windows overlay that counts down to the next Warzone Resurgence map rotation.",
       h1: "Always know which map is up next.",
-      lede: "A tiny always-on-top overlay for Windows that counts down to the next Warzone Resurgence map rotation.",
+      lede: "A tiny Windows overlay that sits on top of your game and counts down to the next Warzone Resurgence map rotation.",
       overlayTitle: "Click to expand",
       live: "Live, same clock as the app",
       liveTap: "Live · tap for full screen",
@@ -905,8 +906,8 @@
       shotAlt: "The Rotation overlay at the top of the screen, above the Warzone main menu, showing Zodiac 8:46 ➜ Rebirth Island",
       shotCaption: "Parked at the top of the screen, right next to the in-game performance stats.",
       featuresTitle: "What it does",
-      f1h: "Stays on top",
-      f1p: "Sits above your game and other windows, so the timer is always visible.",
+      f1h: "On top of your game",
+      f1p: "Sits above your game and other windows when the game runs in borderless full screen or windowed mode. <strong>Doesn't work in exclusive full screen.</strong>",
       f2h: "Out of the way",
       f2p: "Doesn't appear in the taskbar or Alt+Tab. It's a 270×20 strip and nothing more.",
       f3h: "Drag and resize",
